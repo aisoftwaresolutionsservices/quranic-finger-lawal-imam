@@ -3,7 +3,7 @@
    2. Every other file from this site (the recitation MP3s) is saved the first time it plays,
       so a surah listened to once works offline afterwards — and nobody downloads 43 MB on day one.
    3. Change VERSION whenever you upload a new index.html or data file, so phones fetch the new copy. */
-const VERSION = 'dqf-lawal-v5';
+const VERSION = 'dqf-lawal-v6';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'data/quran.json',
   'fonts/ScheherazadeNew.woff2', 'fonts/ScheherazadeNew-Bold.woff2', 'fonts/Ruwudu-Bold.woff2', 'fonts/KFGQPC-Warsh.woff2',
@@ -24,6 +24,7 @@ self.addEventListener('activate', e => {            // delete caches from older 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;   // only our own files
+  if (new URL(req.url).pathname.endsWith('.apk')) return;   // Android app file: always straight from the internet
   const isPage = req.mode === 'navigate' || req.url.endsWith('/index.html') || req.url.endsWith('.json');
   if (isPage) {
     // page + data: try the internet first (to get updates), fall back to the saved copy when offline
